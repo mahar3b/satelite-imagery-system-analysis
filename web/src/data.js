@@ -1,10 +1,11 @@
 export const meta = {
-  course: 'AI2002',
+  course: 'AI2002 Artificial Intelligence',
   school: 'FAST-NUCES Lahore',
   group: 'F26-06',
   track: 'Track A · Research & Development',
-  instructors: 'Dr. Hajra Waheed and TA Saad Bin Ather',
+  instructors: 'Dr. Hajra Waheed & TA Saad Bin Ather',
   repo: 'https://github.com/mahar3b/satelite-imagery-system-analysis',
+  paper: '/F26-06.pdf',
   team: [
     ['Mahareb Ammar', '24L-2540'],
     ['Hamza Baqir', '24L-2505'],
@@ -13,26 +14,30 @@ export const meta = {
 }
 
 export const pitch =
-  'A Vision Transformer trained on sharp 10 m Sentinel-2 images loses accuracy on 30 m Landsat images of the same ten land classes, because it latches onto sensor noise and resolution. We adapted clinical attention regularization to satellite imagery: NDVI and NDWI supply free physical masks, and a light penalty (λ = 0.1) keeps attention on the ground without starving the model of surrounding context.'
+  'When Vision Transformers are trained on sharp 10 m Sentinel-2 satellite imagery, their accuracy collapses when evaluated on 30 m Landsat imagery of the same ten land classes due to sensor noise and severe resolution downsampling. We adapted the Clinical Attention Consistency Regularization (CACR) framework to Earth Observation: physically grounded NDVI/NDWI proxy masks guide spatial attention to real land features during training, achieving optimal transfer at λ = 0.1 without starving the model of surrounding geographic context.'
 
 export const sensors = [
   {
-    name: 'Sentinel-2',
-    role: 'Source domain',
-    gsd: '10 m',
-    grid: '64×64',
+    name: 'Sentinel-2 MSI',
+    role: 'Source domain (Training)',
+    gsd: '10 m / pixel',
+    grid: '64 × 64',
     pixels: '4,096 pixels',
-    note: 'EuroSAT, 13 bands. The model trains here.',
+    coverage: '640 m × 640 m footprint',
+    bands: ['B02 (490 nm)', 'B03 (560 nm)', 'B04 (665 nm)', 'B08 (842 nm)'],
+    note: 'EuroSAT dataset. Sharp geometric boundaries, high spatial edge density.',
     size: 128,
     cell: 4,
   },
   {
-    name: 'Landsat',
-    role: 'Target domain',
-    gsd: '30 m',
-    grid: '22×22',
+    name: 'Landsat-8 OLI',
+    role: 'Target domain (Evaluation)',
+    gsd: '30 m / pixel',
+    grid: '22 × 22',
     pixels: '484 pixels',
-    note: 'EuroSAT-L, same ~640 m footprint. Nine times fewer pixels.',
+    coverage: '640 m × 640 m footprint',
+    bands: ['B02 (482 nm)', 'B03 (561 nm)', 'B04 (655 nm)', 'B05 (865 nm)'],
+    note: 'EuroSAT-L benchmark. 8.5× fewer pixels; narrow rivers and roads blend into surrounding soil.',
     size: 44,
     cell: 8,
   },
@@ -61,12 +66,12 @@ export const training = [
 ]
 
 export const results = [
-  { model: 'ResNet-50', lambda: null, s2: 91.56, s2f1: 89.41, landsat: 19.76, f1: 17.82, drop: 71.8, amil: null },
-  { model: 'ViT-B/16', lambda: 0, s2: 97.05, s2f1: 96.98, landsat: 50.43, f1: 49.35, drop: 46.62, amil: 0.5991, role: 'Control' },
-  { model: 'ViT-B/16', lambda: 0.1, s2: 97.0, s2f1: 96.92, landsat: 50.19, f1: 49.62, drop: 46.81, amil: 0.6835, role: 'Operating point', optimal: true },
-  { model: 'ViT-B/16', lambda: 0.5, s2: 96.85, s2f1: 96.79, landsat: 48.8, f1: 47.92, drop: 48.05, amil: 0.8724 },
-  { model: 'ViT-B/16', lambda: 1, s2: 96.6, s2f1: 96.51, landsat: 46.54, f1: 45.3, drop: 50.06, amil: 0.9026 },
-  { model: 'ViT-B/16', lambda: 2, s2: 96.35, s2f1: 96.22, landsat: 46.33, f1: 44.91, drop: 50.02, amil: 0.9222, role: 'Over-regularized' },
+  { model: 'ResNet-50', lambda: null, s2: 91.56, s2f1: 89.41, landsat: 19.76, f1: 17.82, drop: 71.8, amil: null, role: 'CNN baseline', regime: 'Convolutional collapse' },
+  { model: 'ViT-B/16', lambda: 0, s2: 97.05, s2f1: 96.98, landsat: 50.43, f1: 49.35, drop: 46.62, amil: 0.5991, role: 'Control', regime: 'Unconstrained baseline' },
+  { model: 'ViT-B/16', lambda: 0.1, s2: 97.0, s2f1: 96.92, landsat: 50.19, f1: 49.62, drop: 46.81, amil: 0.6835, role: 'Operating point', optimal: true, regime: 'Optimal balance' },
+  { model: 'ViT-B/16', lambda: 0.5, s2: 96.85, s2f1: 96.79, landsat: 48.8, f1: 47.92, drop: 48.05, amil: 0.8724, regime: 'Onset of starvation' },
+  { model: 'ViT-B/16', lambda: 1, s2: 96.6, s2f1: 96.51, landsat: 46.54, f1: 45.3, drop: 50.06, amil: 0.9026, regime: 'Context-starvation' },
+  { model: 'ViT-B/16', lambda: 2, s2: 96.35, s2f1: 96.22, landsat: 46.33, f1: 44.91, drop: 50.02, amil: 0.9222, role: 'Over-regularized', regime: 'Severe starvation' },
 ]
 
 export const classF1 = [
